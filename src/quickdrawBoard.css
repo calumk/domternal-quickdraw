@@ -8,11 +8,38 @@
   margin: 0.75rem 0;
   background: #fff;
   overflow: hidden;
+  color-scheme: light;
 }
 
 .quickdraw-board-wrap.is-selected {
   outline: 2px solid #2563eb;
   outline-offset: 2px;
+}
+
+/* Dark chrome follows the board's own theme (mirrored onto the wrapper as
+   data-qd-theme by the NodeView), not the host page's color scheme. The
+   paper matches Quickdraw's dark theme background (#191713). */
+.quickdraw-board-wrap[data-qd-theme='dark'] {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #191713;
+  color-scheme: dark;
+}
+
+.quickdraw-board-wrap[data-qd-theme='dark'].is-selected {
+  outline-color: #60a5fa;
+}
+
+.quickdraw-board-wrap[data-qd-theme='dark'] .quickdraw-board-bar {
+  background: #232019;
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+.quickdraw-board-wrap[data-qd-theme='dark'] .quickdraw-board-label {
+  color: #a8a29e;
+}
+
+.quickdraw-board-wrap[data-qd-theme='dark'] .quickdraw-board-delete {
+  color: #f87171;
 }
 
 .quickdraw-board-bar {

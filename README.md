@@ -73,6 +73,53 @@ Importing the package loads the board chrome CSS, the bundled font faces
 Quickdraw font stacks. Board height defaults to 500px and can be overridden
 with the `--domternal-quickdraw-height` CSS custom property.
 
+## Theme (light / dark)
+
+Boards use Quickdraw's built-in light and dark themes — canvas paper, ink
+colors and the floating toolbar all follow. The `theme` option picks the
+initial theme:
+
+```js
+QuickdrawBoard.configure({
+  theme: 'dark', // 'light' (default) | 'dark' | 'auto' | () => 'light' | 'dark'
+})
+```
+
+- `'auto'` follows the OS `prefers-color-scheme` and updates live when it
+  changes.
+- A function is called at mount, so you can derive the theme from your own
+  app state: `theme: () => (appDark.value ? 'dark' : 'light')`.
+
+### Switching at runtime
+
+When your app's theme changes after boards are mounted, push it to every
+board with `setQuickdrawTheme` — it also becomes the initial theme for
+boards mounted afterwards:
+
+```js
+import { setQuickdrawTheme } from 'domternal-quickdraw';
+
+setQuickdrawTheme(appDark.value ? 'dark' : 'light'); // or 'auto' to resume following the OS
+```
+
+An explicit `setQuickdrawTheme('light' | 'dark')` wins over the configured
+`theme` option until you pass `'auto'` again. Theme is a view preference
+only — it is not stored in the document HTML or the drawing snapshot.
+
+Users can also flip an editable board between light and dark from its ⋮
+menu. To mirror those picks into your own app state, subscribe:
+
+```js
+import { subscribeQuickdrawTheme } from 'domternal-quickdraw';
+
+subscribeQuickdrawTheme((themeId, boardId) => { appDark.value = themeId === 'dark'; });
+```
+
+If your app owns the theme chrome and per-board menu picks should not
+diverge, hide the in-board switcher with `themeToggle: false` (the ⋮ menu
+keeps its other controls). The board's own chrome (header bar, border)
+follows the board theme automatically.
+
 ## Persistence
 
 Snapshots are full Quickdraw `store.getSnapshot()` JSON (embedded images stay
@@ -116,6 +163,8 @@ implementation (validation, 8 MiB cap, upsert).
 | `storage` | `null` | Custom `{ loadBoard, saveBoard, deleteBoard }` adapter |
 | `saveDelayMs` | `400` | Autosave debounce after the last stroke |
 | `maxSnapshotBytes` | `8388608` (8 MiB) | Skip autosaves larger than this |
+| `theme` | `'light'` | Initial board theme: `'light'` \| `'dark'` \| `'auto'` (OS, live) \| `() => 'light' \| 'dark'` — see [Theme](#theme-light--dark) |
+| `themeToggle` | `true` | Show Quickdraw's in-board ⋮-menu theme switcher; set `false` when the host owns theme chrome |
 
 ## Dirty tracking
 

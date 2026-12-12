@@ -10,6 +10,12 @@ import {
 } from './quickdrawDirty.js';
 import './quickdrawFonts.js';
 import { QUICKDRAW_ICON_KEY } from './quickdrawIcon.js';
+import {
+  notifyQuickdrawTheme,
+  registerQuickdrawBoardTheme,
+  resolveQuickdrawTheme,
+  unregisterQuickdrawBoardTheme,
+} from './quickdrawTheme.js';
 
 const BOARD_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const SAVE_DELAY_MS = 400;
@@ -91,6 +97,10 @@ class QuickdrawNodeView {
     this.storage = resolveBoardStorage(options);
     this.saveDelayMs = positiveNumberOr(options.saveDelayMs, SAVE_DELAY_MS);
     this.maxSnapshotBytes = positiveNumberOr(options.maxSnapshotBytes, MAX_SNAPSHOT_BYTES);
+    // 'light' | 'dark' | 'auto' | (() => theme) — see quickdrawTheme.js.
+    this.themeOption = options.theme;
+    this.themeToggle = options.themeToggle !== false;
+    this.themeEntry = null;
     this.saveTimer = null;
     this.stopListening = null;
     this.board = null;
@@ -106,6 +116,9 @@ class QuickdrawNodeView {
     // the whole node (the spec sets draggable:false, this is belt & braces
     // for sticky-note text drags etc.).
     this.dom.draggable = false;
+    // Wrapper chrome (header bar/border) follows the board's theme via
+    // data-qd-theme; kept in sync with the editor in mount().
+    this.dom.dataset.qdTheme = resolveQuickdrawTheme(this.themeOption);
     this.dom.addEventListener('dragstart', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -160,7 +173,7 @@ class QuickdrawNodeView {
     }
     const editable = this.editable;
     try {
-      this.board = createQuickdraw({ container: this.host, theme: 'light', grid: 'none', readonly: !editable, hideUi: !editable, disablePanScroll: true });
+      this.board = createQuickdraw({ container: this.host, theme: resolveQuickdrawTheme(this.themeOption), themeToggle: this.themeToggle, grid: 'none', readonly: !editable, hideUi: !editable, disablePanScroll: true });
       // House defaults: white paper, hand (pan) tool active so a fresh board
       // never catches the first click as a stray stroke. The light theme
       // ships warm paper (#fbf9f4); override it per instance (render reads
@@ -173,8 +186,29 @@ class QuickdrawNodeView {
           try { ed.requestRender(); } catch { /* noop */ }
         }
       };
-      whiten();
-      try { this.board.editor.on?.('theme', whiten); } catch { /* noop */ }
+      // Mirror the editor's live theme onto the wrapper (the CSS chrome
+      // follows data-qd-theme) — covers the initial theme, board-menu picks
+      // and host-driven setQuickdrawTheme() pushes, all of which fire
+      // the editor's 'theme' event. Subscribers are notified from there too,
+      // so hosts can mirror board-menu picks into their own app state.
+      const syncThemeChrome = () => {
+        const id = this.board?.editor?.theme?.id;
+        if (id === 'light' || id === 'dark') this.dom.dataset.qdTheme = id;
+        whiten();
+      };
+      syncThemeChrome();
+      try {
+        this.board.editor.on?.('theme', () => {
+          syncThemeChrome();
+          notifyQuickdrawTheme(this.board?.editor?.theme?.id, this.boardId);
+        });
+      } catch { /* noop */ }
+      // Lets hosts push app-level theme changes to this mounted board
+      // (setQuickdrawTheme in quickdrawTheme.js).
+      this.themeEntry = registerQuickdrawBoardTheme(this.boardId, {
+        option: this.themeOption,
+        applyTheme: (id) => this.applyQuickdrawTheme(id),
+      });
       try { this.board.editor.setTool?.('hand'); } catch { /* noop */ }
       try { this.board.editor.setStyle?.('color', 'light-blue'); } catch { /* noop */ }
     } catch (err) {
@@ -210,6 +244,11 @@ class QuickdrawNodeView {
     // If this boardId was duplicated (paste/duplicate), fork a new row so the
     // two views stop sharing one snapshot.
     try { this.forkIfDuplicated(); } catch { /* noop */ }
+  }
+
+  /** Push a host theme change ('light' | 'dark') into the mounted editor. */
+  applyQuickdrawTheme(themeId) {
+    try { this.board?.editor?.setTheme?.(themeId); } catch { /* noop */ }
   }
 
   async flush() {
@@ -325,6 +364,8 @@ class QuickdrawNodeView {
       try { this.save(this.store); } catch { /* noop */ }
     }
     this.destroyed = true;
+    unregisterQuickdrawBoardTheme(this.boardId, this.themeEntry);
+    this.themeEntry = null;
     unregisterBoardFlush(this.boardId);
     markBoardClean(this.boardId);
     try { this.stopListening?.(); } catch { /* noop */ }
@@ -349,6 +390,13 @@ class QuickdrawNodeView {
  *   deleteBoard(boardId) -> void.
  * - saveDelayMs {number} autosave debounce (default 400).
  * - maxSnapshotBytes {number} skip autosaves larger than this (default 8 MiB).
+ * - theme {'light'|'dark'|'auto'|Function} initial board theme (default
+ *   'light'). 'auto' follows the OS prefers-color-scheme live; a function is
+ *   called at mount and should return 'light' | 'dark' | 'auto'. Hosts can
+ *   also push changes at runtime with setQuickdrawTheme() (quickdrawTheme.js),
+ *   which overrides this option until passed 'auto' again.
+ * - themeToggle {boolean} show Quickdraw's in-board ⋮-menu theme switcher
+ *   (default true). Set false when the host owns theme chrome.
  */
 export const QuickdrawBoard = Node.create({
   name: 'quickdrawBoard',
@@ -368,6 +416,8 @@ export const QuickdrawBoard = Node.create({
       storage: null,
       saveDelayMs: SAVE_DELAY_MS,
       maxSnapshotBytes: MAX_SNAPSHOT_BYTES,
+      theme: 'light',
+      themeToggle: true,
     };
   },
 

@@ -15,3 +15,9 @@ export {
   flushQuickdrawBoards,
 } from './quickdrawDirty.js';
 export { QUICKDRAW_FONT_STACKS, applyQuickdrawFontStacks } from './quickdrawFonts.js';
+export {
+  setQuickdrawTheme,
+  getQuickdrawTheme,
+  subscribeQuickdrawTheme,
+  resolveQuickdrawTheme,
+} from './quickdrawTheme.js';
