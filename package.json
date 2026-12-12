@@ -16,8 +16,10 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "src"
+    "src",
+    "LICENSE"
   ],
+  "license": "MIT",
   "scripts": {
     "check": "node --check src/index.js && node --check src/quickdrawBoard.js && node --check src/quickdrawDirty.js && node --check src/quickdrawFonts.js && node --check src/quickdrawIcon.js"
   },
