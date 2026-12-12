@@ -10,6 +10,7 @@
     "./quickdrawBoard": "./src/quickdrawBoard.js",
     "./quickdrawDirty": "./src/quickdrawDirty.js",
     "./quickdrawFonts": "./src/quickdrawFonts.js",
+    "./quickdrawIcon": "./src/quickdrawIcon.js",
     "./quickdrawFonts.css": "./src/quickdrawFonts.css",
     "./quickdrawBoard.css": "./src/quickdrawBoard.css",
     "./package.json": "./package.json"
@@ -18,7 +19,7 @@
     "src"
   ],
   "scripts": {
-    "check": "node --check src/index.js && node --check src/quickdrawBoard.js && node --check src/quickdrawDirty.js && node --check src/quickdrawFonts.js"
+    "check": "node --check src/index.js && node --check src/quickdrawBoard.js && node --check src/quickdrawDirty.js && node --check src/quickdrawFonts.js && node --check src/quickdrawIcon.js"
   },
   "dependencies": {
     "@quickdrawjs/core": "github:calumk/quickdrawjs-fork"

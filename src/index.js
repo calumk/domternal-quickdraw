@@ -2,7 +2,8 @@
 //
 // Importing this entry also loads the board CSS, the bundled font faces, and
 // applies the default Quickdraw font stacks.
-export { QuickdrawBoard, createRestBoardStorage } from './quickdrawBoard.js';
+export { QuickdrawBoard, QUICKDRAW_SLASH_ITEM, createRestBoardStorage } from './quickdrawBoard.js';
+export { QUICKDRAW_ICON_KEY, registerQuickdrawIcon } from './quickdrawIcon.js';
 export {
   dirtyBoards,
   subscribeDirtyBoards,

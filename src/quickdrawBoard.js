@@ -9,6 +9,7 @@ import {
   unregisterBoardFlush,
 } from './quickdrawDirty.js';
 import './quickdrawFonts.js';
+import { QUICKDRAW_ICON_KEY } from './quickdrawIcon.js';
 
 const BOARD_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const SAVE_DELAY_MS = 400;
@@ -411,3 +412,19 @@ export const QuickdrawBoard = Node.create({
     return (node, view, getPos) => new QuickdrawNodeView(node, view, getPos, options);
   },
 });
+
+/**
+ * Ready-made slash-menu item for inserting a board, for hosts using
+ * SlashCommand from @domternal/extension-block-controls:
+ *   items: (defaults) => [...defaults, QUICKDRAW_SLASH_ITEM]
+ * Importing this package registers the pencil-ruler glyph it references
+ * (see quickdrawIcon.js), so the icon renders without host-side setup.
+ */
+export const QUICKDRAW_SLASH_ITEM = {
+  name: 'quickdrawBoard',
+  label: 'Quickdraw',
+  description: 'Insert an editable whiteboard',
+  keywords: ['drawing', 'whiteboard', 'sketch', 'quickdraw'],
+  icon: QUICKDRAW_ICON_KEY,
+  command: 'insertQuickdrawBoard',
+};

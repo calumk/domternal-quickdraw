@@ -57,22 +57,23 @@ editor.commands.insertQuickdrawBoard();
 ```
 
 Or let users insert one themselves by wiring a slash-menu item (Domternal's
-`SlashCommand` from `@domternal/extension-block-controls`):
+`SlashCommand` from `@domternal/extension-block-controls`). A ready-made
+item is exported — it lists as **Quickdraw** with a pencil-ruler icon:
 
 ```js
+import { QuickdrawBoard, QUICKDRAW_SLASH_ITEM } from 'domternal-quickdraw';
+
 SlashCommand.configure({
-  items: (defaults) => [
-    ...defaults,
-    {
-      name: 'quickdrawBoard',
-      label: 'Quickdraw',
-      description: 'Insert an editable whiteboard',
-      keywords: ['drawing', 'whiteboard', 'sketch', 'quickdraw'],
-      command: 'insertQuickdrawBoard',
-    },
-  ],
+  items: (defaults) => [...defaults, QUICKDRAW_SLASH_ITEM],
 })
 ```
+
+The icon glyph travels with the package: importing it registers Phosphor's
+pencil-ruler in Domternal's shared `defaultIcons` set under the
+`QUICKDRAW_ICON_KEY` (`'pencilRuler'`) key, because Domternal 0.14's
+built-in set has no pencil-ruler. If you customize the item yourself, keep
+`icon: QUICKDRAW_ICON_KEY` (registration is idempotent and never overwrites
+an existing entry).
 
 Importing the package loads the board chrome CSS, the bundled font faces
 (`@font-face` rules in `src/quickdrawFonts.css`), and applies the default
