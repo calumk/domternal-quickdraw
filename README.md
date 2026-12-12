@@ -65,7 +65,7 @@ SlashCommand.configure({
     ...defaults,
     {
       name: 'quickdrawBoard',
-      label: 'Drawing',
+      label: 'Quickdraw',
       description: 'Insert an editable whiteboard',
       keywords: ['drawing', 'whiteboard', 'sketch', 'quickdraw'],
       command: 'insertQuickdrawBoard',
