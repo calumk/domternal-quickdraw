@@ -1,6 +1,6 @@
 {
   "name": "domternal-quickdraw",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Domternal (ProseMirror) node extension embedding an editable Quickdraw whiteboard, with injectable snapshot persistence",
   "type": "module",
   "main": "./src/index.js",

@@ -165,6 +165,7 @@ implementation (validation, 8 MiB cap, upsert).
 | `maxSnapshotBytes` | `8388608` (8 MiB) | Skip autosaves larger than this |
 | `theme` | `'light'` | Initial board theme: `'light'` \| `'dark'` \| `'auto'` (OS, live) \| `() => 'light' \| 'dark'` — see [Theme](#theme-light--dark) |
 | `themeToggle` | `true` | Show Quickdraw's in-board ⋮-menu theme switcher; set `false` when the host owns theme chrome |
+| `watermark` | `true` | Show the small "Quickdraw" mark in the board's corner; set `false` to remove it |
 
 ## Dirty tracking
 

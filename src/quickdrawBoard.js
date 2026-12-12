@@ -100,6 +100,7 @@ class QuickdrawNodeView {
     // 'light' | 'dark' | 'auto' | (() => theme) — see quickdrawTheme.js.
     this.themeOption = options.theme;
     this.themeToggle = options.themeToggle !== false;
+    this.watermark = options.watermark !== false;
     this.themeEntry = null;
     this.saveTimer = null;
     this.stopListening = null;
@@ -173,7 +174,7 @@ class QuickdrawNodeView {
     }
     const editable = this.editable;
     try {
-      this.board = createQuickdraw({ container: this.host, theme: resolveQuickdrawTheme(this.themeOption), themeToggle: this.themeToggle, grid: 'none', readonly: !editable, hideUi: !editable, disablePanScroll: true });
+      this.board = createQuickdraw({ container: this.host, theme: resolveQuickdrawTheme(this.themeOption), themeToggle: this.themeToggle, watermark: this.watermark, grid: 'none', readonly: !editable, hideUi: !editable, disablePanScroll: true });
       // House defaults: white paper, hand (pan) tool active so a fresh board
       // never catches the first click as a stray stroke. The light theme
       // ships warm paper (#fbf9f4); override it per instance (render reads
@@ -397,6 +398,9 @@ class QuickdrawNodeView {
  *   which overrides this option until passed 'auto' again.
  * - themeToggle {boolean} show Quickdraw's in-board ⋮-menu theme switcher
  *   (default true). Set false when the host owns theme chrome.
+ * - watermark {boolean} show the small "Quickdraw" mark in the board's
+ *   corner (default true, matching upstream). Set false to remove it —
+ *   no purchase required upstream.
  */
 export const QuickdrawBoard = Node.create({
   name: 'quickdrawBoard',
@@ -418,6 +422,7 @@ export const QuickdrawBoard = Node.create({
       maxSnapshotBytes: MAX_SNAPSHOT_BYTES,
       theme: 'light',
       themeToggle: true,
+      watermark: true,
     };
   },
 
