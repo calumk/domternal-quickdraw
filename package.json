@@ -1,0 +1,40 @@
+{
+  "name": "domternal-quickdraw",
+  "version": "0.1.0",
+  "description": "Domternal (ProseMirror) node extension embedding an editable Quickdraw whiteboard, with injectable snapshot persistence",
+  "type": "module",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./quickdrawBoard": "./src/quickdrawBoard.js",
+    "./quickdrawDirty": "./src/quickdrawDirty.js",
+    "./quickdrawFonts": "./src/quickdrawFonts.js",
+    "./quickdrawFonts.css": "./src/quickdrawFonts.css",
+    "./quickdrawBoard.css": "./src/quickdrawBoard.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "check": "node --check src/index.js && node --check src/quickdrawBoard.js && node --check src/quickdrawDirty.js && node --check src/quickdrawFonts.js"
+  },
+  "dependencies": {
+    "@quickdrawjs/core": "github:calumk/quickdrawjs-fork"
+  },
+  "peerDependencies": {
+    "@domternal/core": "^0.14.0"
+  },
+  "keywords": [
+    "domternal",
+    "prosemirror",
+    "quickdraw",
+    "whiteboard",
+    "drawing"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/calumk/domternal-quickdraw.git"
+  }
+}
