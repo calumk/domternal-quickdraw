@@ -18,11 +18,18 @@ source). Add it as a git dependency:
 // package.json
 {
   "dependencies": {
-    "domternal-quickdraw": "github:calumk/domternal-quickdraw",
+    "domternal-quickdraw": "git+ssh://git@github.com/calumk/domternal-quickdraw.git",
     "@domternal/core": "^0.14.0" // peer
   }
 }
 ```
+
+> **Private-repo installs:** this repo is private, so installs need GitHub
+> credentials. Use a `git+ssh://` spec (requires an SSH key registered with
+> GitHub) rather than the `github:` shorthand — Bun resolves `github:` specs
+> through the unauthenticated GitHub API tarball endpoint and fails with a
+> 404 for private repos ([oven-sh/bun#19618](https://github.com/oven-sh/bun/issues/19618)),
+> while explicit `git+ssh://` specs go through a normal `git clone`.
 
 Requires `@domternal/core` (^0.14.0) in the host app. `@quickdrawjs/core` is
 pulled in from the `calumk/quickdrawjs-fork` GitHub fork (pin it via your own
